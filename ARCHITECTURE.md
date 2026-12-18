@@ -64,10 +64,30 @@ START (/admin → add master)
   ↓
 [waiting_master_phone] → Telefon kiritish
   ↓
-[waiting_master_services] → Xizmatlarni tanlash
+[waiting_master_services] → Xizmatlarni belgilash (inline checkbox)
   ↓
-END (Master created)
+END (Master created) → usta /usta orqali Telegram'ini bog'laydi
 ```
+
+Har bir bosqichda "Orqaga" oldingi bosqichga, "Bekor qilish" yoki `/cancel`
+bosh menyuga qaytaradi.
+
+### Buyurtma hayot sikli
+
+```
+                 usta bor                 usta "Qabul qilish"          usta "Bajarildi"
+[yaratildi] ──────────────► assigned ─────────────────────► accepted ─────────────────► done
+     │                         │
+     │ usta yo'q               │ usta "Rad etish" → keyingi bo'sh ustaga (assigned)
+     ▼                         ▼                   yoki usta qolmasa
+  pending ◄────────────────────┘                   pending (adminlar xabardor qilinadi)
+
+pending / assigned / accepted ── mijoz bekor qilsa ──► cancelled
+```
+
+Usta tanlash: shu xizmatni ko'rsatadigan faol ustalar orasidan avval Telegram'i
+bog'langanlar, keyin ochiq buyurtmasi eng kam bo'lgani; shu buyurtmani avval
+rad etganlar chiqarib tashlanadi.
 
 ## 🗄️ Database Schema
 
@@ -112,49 +132,38 @@ END (Master created)
 - **Master → Orders**: One-to-Many (Bir usta ko'p buyurtma)
 - **Service → Orders**: One-to-Many
 - **Master ↔ Services**: Many-to-Many (master_services orqali)
+- **Order ↔ Master (rad etish)**: `order_rejections` - buyurtmani rad etgan ustalar
 
-## 📦 Modullar tuzilishi
+`orders.user_id` foydalanuvchining `telegram_id` siga bog'langan. Barcha vaqt
+ustunlari `TIMESTAMPTZ`, botda Toshkent vaqtida (UTC+5) ko'rsatiladi.
 
-### config/
-Loyiha sozlamalari va environment variables
+## 📦 Kod tuzilishi
 
-### models/
-- `database.py`: Database modellari (dataclasses)
-- `states.py`: FSM states
+Butun bot `main.py` faylida, bo'limlarga ajratilgan:
 
-### repositories/
-Database bilan ishlash uchun data access layer:
-- `user_repo.py`: Users jadvalida CRUD
-- `service_repo.py`: Services va service_types jadvallari
-- `master_repo.py`: Masters va master_services jadvallari
-- `order_repo.py`: Orders jadvalida CRUD
-
-### services/
-Business logic layer:
-- `order_service.py`: Buyurtmalarni yaratish va ustaga yuborish
-
-### handlers/
-Telegram bot handlers:
-- `common.py`: /start, main menu
-- `order.py`: Buyurtma yaratish jarayoni
-- `admin.py`: Admin panel
-
-### keyboards/
-Telegram klaviaturalari (Reply va Inline keyboards)
-
-### middlewares/
-- `admin.py`: Admin huquqlarini tekshirish
-
-### utils/
-- `database.py`: Database connection pool
-- `messages.py`: Bot xabarlari
+| Bo'lim | Vazifasi |
+|--------|----------|
+| SETTINGS | `.env` dan sozlamalar (pydantic-settings) |
+| HELPERS | `OrderStatus`, telefon normalizatsiyasi, sana formati |
+| DATABASE | asyncpg pool va `transaction()` |
+| MODELS / STATES | dataclass modellar va FSM holatlari |
+| MESSAGES / KEYBOARDS | barcha matnlar va tugmalar (bitta joyda) |
+| REPOSITORIES | `user_repo`, `service_repo`, `master_repo`, `order_repo` |
+| SERVICES | `order_service`: yaratish, ustaga yuborish, rad etishda qayta biriktirish |
+| MIDDLEWARE | `AdminMiddleware` |
+| HANDLERS | common, master, order, admin, fallback routerlari |
+| MAIN | storage (Memory yoki Redis), error handler, polling |
 
 ## 🔐 Xavfsizlik mexanizmlari
 
 1. **Admin middleware**: Faqat `.env` dagi admin ID'lar admin funksiyalariga kiradi
 2. **SQL Injection himoyasi**: asyncpg parameterized queries ishlatadi
 3. **Environment variables**: Maxfiy ma'lumotlar `.env` faylda
-4. **Input validation**: Telefon raqam va boshqa inputlar validatsiya qilinadi
+4. **Input validation**: telefon (+998 formatga keltiriladi), manzil uzunligi, ism, username
+5. **Egalik tekshiruvi**: usta faqat o'ziga biriktirilgan, mijoz faqat o'z buyurtmasini o'zgartira oladi;
+   holat o'zgarishlari bitta atomar `UPDATE ... WHERE status = ...` bilan
+6. **Kontakt tekshiruvi**: `/usta` va buyurtmada faqat foydalanuvchining o'z kontakti qabul qilinadi
+7. **Faqat shaxsiy chat**: guruhlardagi xabarlar e'tiborga olinmaydi
 
 ## 🚀 Scalability
 
@@ -165,46 +174,13 @@ Loyiha quyidagi usullarda scale qilish mumkin:
 3. **Caching**: Redis qo'shish tez-tez so'raladigan ma'lumotlar uchun
 4. **Queue**: Celery qo'shish og'ir vazifalar uchun
 
-## 🧪 Testing strategiyasi
+## 🧪 Testing
 
-```
-tests/
-├── unit/           # Unit tests
-│   ├── test_repositories.py
-│   ├── test_services.py
-│   └── test_models.py
-├── integration/    # Integration tests
-│   └── test_handlers.py
-└── e2e/           # End-to-end tests
-    └── test_user_flow.py
-```
+`tests/e2e_test.py` botni haqiqiy PostgreSQL bilan, Telegram API'ni esa soxta
+session bilan ishga tushirib, barcha asosiy oqimlarni tekshiradi (batafsil:
+`TESTING.md`).
 
 ## 📊 Monitoring va Logging
 
-Production muhitda qo'shish tavsiya etiladigan vositalar:
-
-1. **Sentry**: Xatolarni kuzatish
-2. **Prometheus + Grafana**: Metrikalarni yig'ish va vizualizatsiya
-3. **ELK Stack**: Loglarni yig'ish va tahlil qilish
-4. **Telegram error notifications**: Xatolar haqida adminlarga xabar yuborish
-
-## 🔄 CI/CD Pipeline
-
-Tavsiya etiladigan CI/CD:
-
-```yaml
-# .github/workflows/deploy.yml
-name: Deploy
-
-on:
-  push:
-    branches: [main]
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: Deploy to server
-        run: ./deploy.sh
-```
+Xatolar `logging` orqali yoziladi va foydalanuvchiga umumiy xato xabari
+yuboriladi. Production uchun qo'shish mumkin: Sentry, Prometheus + Grafana.

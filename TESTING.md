@@ -7,28 +7,42 @@
 #### Buyurtma berish jarayoni
 
 - [ ] Botni ishga tushirish `/start`
-- [ ] "🛠 Buyurtma berish" tugmasini bosish
+- [ ] "Buyurtma berish" tugmasini bosish
 - [ ] Xizmat tanlash (masalan: Konditsioner)
 - [ ] Xizmat turini tanlash (masalan: Ustanovka)
-- [ ] Lokatsiya yuborish (GPS yoki matn)
-- [ ] Telefon raqam yuborish (kontakt yoki matn)
-- [ ] Buyurtmani tasdiqlash
+- [ ] Lokatsiya yuborish (GPS yoki matn; 5 belgidan qisqa manzil rad etiladi)
+- [ ] Telefon raqam yuborish (o'z kontakti yoki +998XXXXXXXXX matn)
+- [ ] Boshqa odamning kontakti rad etilishi
+- [ ] Noto'g'ri telefon matnida xato xabari chiqishi
+- [ ] Buyurtmani tasdiqlash ("Tasdiqlash" ni tez ikki marta bosish - bitta buyurtma)
 - [ ] Usta haqida ma'lumot olish
-- [ ] Usta xabar olganini tekshirish
+- [ ] Ikkinchi buyurtmada saqlangan raqam tugma sifatida taklif qilinishi
 
 #### Orqaga qaytish
 
-- [ ] Xizmat tanlashdan orqaga qaytish
-- [ ] Lokatsiya yuborishdan orqaga qaytish
-- [ ] Har qanday bosqichda "Bekor qilish" tugmasi
+- [ ] Ish turidan xizmatlarga qaytish (inline "Orqaga")
+- [ ] Lokatsiya bosqichidan ish turiga qaytish
+- [ ] Telefon bosqichidan lokatsiyaga qaytish
+- [ ] Har qanday bosqichda "Bekor qilish" yoki `/cancel`
 
 #### Mening buyurtmalarim
 
-- [ ] "📋 Mening buyurtmalarim" tugmasini bosish
-- [ ] Buyurtmalar ro'yxatini ko'rish
+- [ ] "Mening buyurtmalarim" - oxirgi 10 ta buyurtma va holati
+- [ ] Ochiq buyurtmani bekor qilish (tasdiqlash so'raladi)
 - [ ] Bo'sh ro'yxat uchun xabar
 
-### 2. Admin flow
+### 2. Usta flow
+
+- [ ] Usta `/usta` yuborib, o'z raqamini tasdiqlaydi -> "bog'landingiz"
+- [ ] Ro'yxatda yo'q raqam -> "topilmadi"
+- [ ] Admin username kiritgan usta `/start` bosganda avtomatik bog'lanadi
+- [ ] Yangi buyurtmada "Qabul qilish" / "Rad etish" tugmalari keladi
+- [ ] "Qabul qilish" -> mijozga xabar, "Bajarildi" tugmasi chiqadi
+- [ ] "Rad etish" -> buyurtma boshqa ustaga o'tadi, mijoz xabardor qilinadi
+- [ ] Hech kim qolmasa buyurtma "Kutilmoqda" bo'ladi, adminlarga xabar boradi
+- [ ] Boshqa ustaning buyurtmasidagi tugmani bosib bo'lmaydi
+
+### 3. Admin flow
 
 #### Admin paneliga kirish
 
@@ -37,38 +51,26 @@
 
 #### Usta qo'shish
 
-- [ ] "➕ Usta qo'shish" tugmasini bosish
-- [ ] Ism kiritish
-- [ ] Familiya kiritish
-- [ ] Username kiritish (ixtiyoriy)
-- [ ] Username o'tkazib yuborish (`/skip`)
-- [ ] Telefon raqam kiritish (to'g'ri format)
-- [ ] Telefon raqam kiritish (noto'g'ri format - xato bo'lishi kerak)
-- [ ] Xizmatlarni tanlash (masalan: 1,2,3)
-- [ ] Noto'g'ri xizmat ID (xato bo'lishi kerak)
+- [ ] "Usta qo'shish" tugmasini bosish
+- [ ] Ism, familiya kiritish (matn bo'lmagan xabar rad etiladi)
+- [ ] Username kiritish yoki "O'tkazib yuborish" / `/skip`
+- [ ] Telefon raqam (noto'g'ri format va mavjud usta raqami rad etiladi)
+- [ ] Xizmatlarni belgilash (hech biri tanlanmasa ogohlantirish)
 - [ ] Usta yaratilganini tasdiqlash
 
-#### Usta o'chirish
+#### Usta o'chirish / tiklash
 
-- [ ] "➖ Usta o'chirish" tugmasini bosish
-- [ ] Ustani ro'yxatdan tanlash
-- [ ] O'chirilganini tasdiqlash
-- [ ] Usta yangi buyurtma olmasligini tekshirish
+- [ ] "Usta o'chirish" - faqat faol ustalar ko'rsatiladi
+- [ ] Tasdiqlash so'raladi, ochiq buyurtmalar soni ko'rsatiladi
+- [ ] O'chirilgan usta yangi buyurtma olmaydi
+- [ ] "Ustani tiklash" orqali qayta faollashtirish
 
-#### Ustalar ro'yxati
+#### Ro'yxatlar
 
-- [ ] "👥 Ustalar ro'yxati" tugmasini bosish
-- [ ] Barcha ustalarni ko'rish
-- [ ] Usta ma'lumotlari to'g'riligini tekshirish
-- [ ] Active/inactive statusni ko'rish
+- [ ] "Ustalar ro'yxati" - holat, Telegram bog'langanmi, xizmatlar, sahifalash
+- [ ] "Buyurtmalar" - holat, mijoz, usta, sahifalash
 
-#### Buyurtmalar ro'yxati
-
-- [ ] "📋 Buyurtmalar" tugmasini bosish
-- [ ] Barcha buyurtmalarni ko'rish
-- [ ] Buyurtma tafsilotlari to'g'riligini tekshirish
-
-### 3. Database Testing
+### 4. Database Testing
 
 #### PostgreSQL orqali
 
@@ -90,7 +92,7 @@ FROM services s
 JOIN service_types st ON s.id = st.service_id;
 ```
 
-### 4. Error Handling
+### 5. Error Handling
 
 #### Network errors
 
@@ -111,7 +113,7 @@ JOIN service_types st ON s.id = st.service_id;
 - [ ] Noto'g'ri callback data
 - [ ] Noto'g'ri state'da xabar yuborish
 
-### 5. Performance Testing
+### 6. Performance Testing
 
 - [ ] 10 ta parallel buyurtma
 - [ ] 50 ta parallel buyurtma
@@ -119,7 +121,7 @@ JOIN service_types st ON s.id = st.service_id;
 - [ ] Database query tezligi
 - [ ] Bot javob berish tezligi
 
-### 6. Security Testing
+### 7. Security Testing
 
 - [ ] Admin funksiyalariga oddiy user kirisha olmasligini tekshirish
 - [ ] SQL injection urinishi
@@ -128,84 +130,31 @@ JOIN service_types st ON s.id = st.service_id;
 
 ## Automated Testing
 
-### Unit Tests
+`tests/e2e_test.py` botni haqiqiy PostgreSQL bilan ishga tushiradi, Telegram
+API o'rniga esa so'rovlarni yozib oluvchi soxta session ishlatadi. U mijoz,
+usta va admin oqimlarini (50+ tekshiruv) uchidan-uchigacha sinaydi.
 
-```python
-# test_repositories.py
-import pytest
-from repositories import user_repo
-
-@pytest.mark.asyncio
-async def test_create_user():
-    user = await user_repo.create(
-        telegram_id=123456789,
-        username="test_user",
-        first_name="Test"
-    )
-    assert user.telegram_id == 123456789
-    assert user.username == "test_user"
-
-@pytest.mark.asyncio
-async def test_get_user():
-    user = await user_repo.get_by_telegram_id(123456789)
-    assert user is not None
-```
-
-### Integration Tests
-
-```python
-# test_order_flow.py
-import pytest
-from services import order_service
-
-@pytest.mark.asyncio
-async def test_create_order_with_master():
-    order = await order_service.create_order(
-        user_id=123456789,
-        service_id=1,
-        service_type_id=1,
-        user_phone="+998901234567"
-    )
-    assert order.master_id is not None
-```
-
-### Load Testing
+**Diqqat:** test jadvallarni `TRUNCATE` qiladi - faqat alohida test bazasida
+ishga tushiring.
 
 ```bash
-# Using locust or similar tools
-# Create virtual users to simulate load
-```
-
-## Test Environment Setup
-
-### 1. Create test database
-
-```sql
-CREATE DATABASE home_services_bot_test;
-```
-
-### 2. Run migrations
-
-```bash
+psql -U postgres -c "CREATE DATABASE home_services_bot_test;"
 psql -U postgres -d home_services_bot_test -f schema.sql
 ```
 
-### 3. Create test .env
-
 ```bash
-cp .env .env.test
-# Edit with test database credentials
+TEST_DB_NAME=home_services_bot_test TEST_DB_PASSWORD=your_password python tests/e2e_test.py
 ```
 
-### 4. Run tests
+Windows PowerShell:
 
-```bash
-# Install test dependencies
-pip install pytest pytest-asyncio
-
-# Run tests
-pytest tests/
+```powershell
+$env:TEST_DB_NAME="home_services_bot_test"; $env:TEST_DB_PASSWORD="your_password"; python tests\e2e_test.py
 ```
+
+Sozlamalar: `TEST_DB_HOST` (localhost), `TEST_DB_PORT` (5432),
+`TEST_DB_NAME`, `TEST_DB_USER` (postgres), `TEST_DB_PASSWORD`.
+Oxirida `FAILS: none` chiqsa, hammasi o'tdi.
 
 ## Regression Testing
 
@@ -271,30 +220,38 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-    
+
     services:
       postgres:
-        image: postgres:14
+        image: postgres:16
         env:
           POSTGRES_DB: test_db
           POSTGRES_PASSWORD: test_pass
+        ports:
+          - 5432:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
-    
+
     steps:
-      - uses: actions/checkout@v2
-      
+      - uses: actions/checkout@v4
+
       - name: Set up Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      
+          python-version: '3.12'
+
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install pytest pytest-asyncio
-      
+        run: pip install -r requirements.txt
+
+      - name: Apply schema
+        run: psql -h localhost -U postgres -d test_db -f schema.sql
+        env:
+          PGPASSWORD: test_pass
+
       - name: Run tests
-        run: pytest tests/
+        run: python tests/e2e_test.py
+        env:
+          TEST_DB_NAME: test_db
+          TEST_DB_PASSWORD: test_pass
 ```

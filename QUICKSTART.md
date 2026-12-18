@@ -22,6 +22,11 @@ psql -U postgres -d home_services_bot -f schema.sql
 ```
 
 ## 5) .env
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
 ```env
 BOT_TOKEN=your_bot_token
 ADMIN_IDS=123456789
@@ -36,3 +41,9 @@ DB_PASSWORD=your_password
 ```powershell
 python main.py
 ```
+
+## 7) Tekshirish
+- `/admin` -> "Usta qo'shish" bilan usta qo'shing
+- Usta o'z akkauntidan botga `/usta` yuborib, raqamini tasdiqlaydi
+- Boshqa akkauntdan `/start` -> "Buyurtma berish"
+- Usta buyurtmani oladi va "Qabul qilish" tugmasini bosadi
